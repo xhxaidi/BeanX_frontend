@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-06-23T12:00:00Z",
+  "title": "Design System: BeanX",
+  "extensions": {
+    "colorMeta": {
+      "cherry": { "role": "primary", "displayName": "Cherry", "canonical": "#E11D29", "tonalRamp": ["#2E0306", "#5C070C", "#8A0E16", "#B81620", "#E11D29", "#EE5A62", "#F59CA1", "#FBD9DB"] },
+      "ember": { "role": "primary", "displayName": "Ember (dark accent)", "canonical": "#FF6A2B", "tonalRamp": ["#3A1607", "#6B280B", "#A33C12", "#D6521C", "#FF6A2B", "#FF8C5A", "#FFB392", "#FFDDCB"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#1A1A1C", "tonalRamp": ["#0C0C0D", "#1A1A1C", "#333335", "#4D4D4F", "#6E6E70", "#9A9A9D", "#C9C9CB", "#EDEDEE"] },
+      "stone-bg": { "role": "neutral", "displayName": "Stone", "canonical": "#F5F5F3", "tonalRamp": ["#1F1F1E", "#3A3A38", "#5A5A57", "#828280", "#ABABA8", "#D2D2CF", "#E7E6E3", "#F5F5F3"] },
+      "data-slate": { "role": "tertiary", "displayName": "Slate", "canonical": "#5E80AE" },
+      "data-honey": { "role": "tertiary", "displayName": "Honey", "canonical": "#D6A35B" },
+      "data-sage": { "role": "tertiary", "displayName": "Sage", "canonical": "#5DA088" },
+      "data-mauve": { "role": "tertiary", "displayName": "Mauve", "canonical": "#8C74BC" },
+      "ink-dark": { "role": "neutral", "displayName": "Ink BG (dark)", "canonical": "#141416", "tonalRamp": ["#141416", "#1F1F22", "#27272B", "#2C2C30", "#3A3A40", "#5A5A60", "#9A9A9D", "#F2F2F0"] },
+      "surface-dark": { "role": "neutral", "displayName": "Surface (dark)", "canonical": "#1F1F22" },
+      "surface-alt-dark": { "role": "neutral", "displayName": "Surface Alt (dark)", "canonical": "#27272B" },
+      "hairline-dark": { "role": "neutral", "displayName": "Hairline (dark)", "canonical": "#2C2C30" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Screen titles and coffee/bean names (Fraunces). The emotional voice; often with an italic accent word." },
+      "heading": { "displayName": "Heading", "purpose": "Section and empty-state headlines (Fraunces)." },
+      "title": { "displayName": "Title", "purpose": "Card titles and header emphasis (Inter SemiBold)." },
+      "body": { "displayName": "Body", "purpose": "Reading text, chat, notes (Inter Regular)." },
+      "label": { "displayName": "Label", "purpose": "Eyebrows, readout captions, stat labels (Inter Medium, tracked, often uppercase)." }
+    },
+    "shadows": [
+      { "name": "lift", "value": "0 2px 8px rgba(20,20,22,0.06)", "purpose": "The only sanctioned shadow — barely-perceptible lift on a small number of raised cards. Flat is the default." }
+    ],
+    "motion": [
+      { "name": "ease-out-standard", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default ease-out for state transitions; no bounce, no elastic." },
+      { "name": "reduced-motion", "value": "instant or crossfade", "purpose": "Required fallback under prefers-reduced-motion for every animation." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "<= 430px" },
+      { "name": "tablet", "value": ">= 768px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The committed action — Cherry fill, white text, no border. Used once per screen.",
+      "html": "<button class=\"ds-btn-primary\">Save brew</button>",
+      "css": ".ds-btn-primary { background: #E11D29; color: #FFFFFF; height: 40px; padding: 0 16px; border: none; border-radius: 10px; font-family: 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 14px; transition: background 0.18s, transform 0.18s cubic-bezier(0.22,1,0.36,1); } .ds-btn-primary:hover { background: #B81620; } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid #E11D29; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Subordinate action — Surface fill with a 1px hairline.",
+      "html": "<button class=\"ds-btn-secondary\">Go back</button>",
+      "css": ".ds-btn-secondary { background: #FFFFFF; color: #1A1A1C; height: 40px; padding: 0 16px; border: 1px solid #E7E6E3; border-radius: 10px; font-family: 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 14px; transition: background 0.18s; } .ds-btn-secondary:hover { background: #FAFAF8; } .ds-btn-secondary:focus-visible { outline: 2px solid #E11D29; outline-offset: 2px; }"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "chip-tag",
+      "description": "Flavor/meta tag — Surface Alt pill with a single data-color dot.",
+      "html": "<span class=\"ds-tag\"><span class=\"ds-tag-dot\"></span>Jasmine</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; background: #FAFAF8; color: #6E6E70; border: 1px solid #E7E6E3; border-radius: 999px; font-family: 'Inter', system-ui, sans-serif; font-weight: 500; font-size: 12px; } .ds-tag-dot { width: 7px; height: 7px; border-radius: 4px; background: #D6A35B; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Default container — flat Surface on Stone, separated by a 1px hairline, no shadow.",
+      "html": "<div class=\"ds-card\"><span class=\"ds-card-label\">FLAVOR PROFILE</span><p class=\"ds-card-body\">Jasmine, bergamot, peach, honey.</p></div>",
+      "css": ".ds-card { background: #FFFFFF; border: 1px solid #E7E6E3; border-radius: 16px; padding: 20px; color: #1A1A1C; } .ds-card-label { display: block; font-family: 'Inter', system-ui, sans-serif; font-weight: 500; font-size: 12px; letter-spacing: 0.96px; text-transform: uppercase; color: #6E6E70; margin-bottom: 8px; } .ds-card-body { margin: 0; font-family: 'Inter', system-ui, sans-serif; font-size: 16px; line-height: 1.45; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Text field — Surface Alt fill, hairline border, accent focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"e.g. V60\" />",
+      "css": ".ds-input { background: #FAFAF8; color: #1A1A1C; border: 1px solid #E7E6E3; border-radius: 10px; padding: 10px 12px; font-family: 'Inter', system-ui, sans-serif; font-size: 16px; width: 100%; } .ds-input::placeholder { color: #6E6E70; } .ds-input:focus-visible { outline: none; border-color: #E11D29; box-shadow: 0 0 0 3px rgba(225,29,41,0.12); }"
+    },
+    {
+      "name": "Readout Cell",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Signature brew-data tile — accent icon, uppercase micro-label, SemiBold value, tiny sub.",
+      "html": "<div class=\"ds-readout\"><span class=\"ds-readout-label\">TEMP</span><span class=\"ds-readout-value\">92&deg;C</span><span class=\"ds-readout-sub\">198&deg;F</span></div>",
+      "css": ".ds-readout { display: flex; flex-direction: column; gap: 4px; background: #FAFAF8; border: 1px solid #E7E6E3; padding: 10px; } .ds-readout-label { font-family: 'Inter', system-ui, sans-serif; font-weight: 500; font-size: 9px; letter-spacing: 0.6px; text-transform: uppercase; color: #6E6E70; } .ds-readout-value { font-family: 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 15px; color: #1A1A1C; font-variant-numeric: tabular-nums; } .ds-readout-sub { font-family: 'Inter', system-ui, sans-serif; font-size: 9px; color: #6E6E70; }"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Short tonal status pill (22px). Four tones; the tone carries meaning, never color alone — pairs with an icon or word.",
+      "html": "<span class=\"ds-badge\"><svg class=\"ds-badge-ico\" width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg>Logged</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; background: #E7F4EF; color: #0E7A58; border: 1px solid rgba(14,122,88,0.3); border-radius: 999px; font-family: 'Inter', system-ui, sans-serif; font-weight: 500; font-size: 12px; } .ds-badge-ico { display: block; }"
+    },
+    {
+      "name": "Switch",
+      "kind": "custom",
+      "refersTo": "switch-on",
+      "description": "44x26 pill toggle. On = accent track, white knob translated 18px on a 180ms timing; the only motion the control carries.",
+      "html": "<button class=\"ds-switch\" role=\"switch\" aria-checked=\"true\"><span class=\"ds-switch-knob\"></span></button>",
+      "css": ".ds-switch { position: relative; width: 44px; height: 26px; padding: 0; border: none; border-radius: 999px; background: #E11D29; cursor: pointer; transition: background 0.18s; } .ds-switch[aria-checked=\"false\"] { background: rgba(110,110,112,0.35); } .ds-switch-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2); transition: transform 0.18s cubic-bezier(0.22,1,0.36,1); transform: translateX(18px); } .ds-switch[aria-checked=\"false\"] .ds-switch-knob { transform: translateX(0); } .ds-switch:focus-visible { outline: 2px solid #E11D29; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tasting Notebook",
+    "overview": "BeanX feels like a specialty roaster's notebook crossed with a precision instrument: quiet paper-toned surfaces, exacting hairline rules, a serif that carries the warmth and a sans that carries the data. Depth comes from layered near-neutrals and 1px borders, not shadows or gloss. The single saturated accent (Cherry in light, Ember in dark) appears rarely and decisively. It rejects the cluttered tracker look and the generic AI SaaS look; the canvas is cool stone, not warm parchment.",
+    "keyCharacteristics": [
+      "Paper-toned, near-neutral surfaces layered by tone, separated by 1px hairlines.",
+      "Serif display (Fraunces) + sans UI/data (Inter) — contrast pairing, never two sans.",
+      "One saturated accent, used sparingly; warmth in type and accent, not the background.",
+      "Flat by default; elevation is rare and barely-there (<=8px blur, <=6% opacity).",
+      "Precision over density: surface the few numbers that matter, hide the rest."
+    ],
+    "rules": [
+      { "name": "The One Pour Rule", "body": "The accent (Cherry/Ember) covers <=10% of any screen. If two elements compete for it, one is wrong.", "section": "colors" },
+      { "name": "The Cool Stone Rule", "body": "The body background is chroma ~0 cool-neutral. Warm parchment is forbidden; warmth is carried by the accent and the serif.", "section": "colors" },
+      { "name": "The Serif-Speaks Rule", "body": "Fraunces is reserved for names, titles, and headlines. Never set data, labels, or body UI in the serif.", "section": "typography" },
+      { "name": "The Tight-Tracking Floor", "body": "Display letter-spacing never goes below -0.04em; keep letters from touching.", "section": "typography" },
+      { "name": "The Hairline-First Rule", "body": "Separate surfaces with a 1px hairline and a tonal step before reaching for any shadow.", "section": "elevation" },
+      { "name": "The No-Ghost-Card Rule", "body": "Never pair a 1px border with a soft wide shadow (>=16px blur) on the same element.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep the accent to <=10% of any screen; reach for Ink or a tonal step first.",
+      "Do separate surfaces with the 1px hairline (#E7E6E3) and a tonal step before any shadow.",
+      "Do set names, titles, and headlines in Fraunces; set all data, labels, and body UI in Inter.",
+      "Do keep body and placeholder text at Ink Muted (#6E6E70) or darker — verify >=4.5:1.",
+      "Do use tabular-nums for any changing number (ratios, temps, weights, counts).",
+      "Do round cards at 16px and inner controls at 10px; pills only for tags/buttons.",
+      "Do give every animation a prefers-reduced-motion fallback (crossfade or instant)."
+    ],
+    "donts": [
+      "Don't build cluttered tracker / quantified-self screens with spreadsheet density and tiny crowded controls.",
+      "Don't ship the generic AI SaaS look: no cream/beige background, no tracked-uppercase eyebrow above every section, no identical icon-heading-text card grids.",
+      "Don't render the social layer as a vanity-metrics feed: no like counts, follower tallies, leaderboards, streak badges, or infinite engagement feed. Sharing is quiet attribution and trusted taste, never applause or ranking.",
+      "Don't pair a 1px border with a >=16px soft shadow on one element (the banned ghost card).",
+      "Don't use a warm parchment background; the canvas is cool stone (#F5F5F3, chroma ~0).",
+      "Don't introduce a second decorative color — Strong variants are interaction states, and the data palette is for charts only.",
+      "Don't set data or body UI in the serif, and never let display tracking go below -0.04em.",
+      "Don't use glassmorphism decoratively; glass is reserved for the OS-native tab bar."
+    ]
+  }
+}
