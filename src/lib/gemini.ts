@@ -1,10 +1,12 @@
-// Gemini-powered barista chat client (runs in the app/frontend).
-//
-// SECURITY: EXPO_PUBLIC_* values are inlined into the JS bundle at build time,
-// so this key ships inside the app and can be extracted from a release build.
-// For production, move this call behind the `backend/` service and keep the key
-// server-side. This frontend path is fine for local dev / demos only.
+// Barista chat client. Two paths:
+//  - BACKEND (preferred): when EXPO_PUBLIC_API_URL is set, calls POST /brew/chat, which
+//    proxies Gemini server-side with the key kept off the device. This is the shippable path.
+//  - DIRECT (fallback): calls Google directly with EXPO_PUBLIC_GEMINI_API_KEY. Fine for local
+//    dev / demos only — that key is inlined into the release bundle and can be extracted.
+// The response contract (BaristaReply / RecipeData) is identical for both, so the RecipeCard
+// is unchanged either way.
 import type { Message } from "../state/store";
+import { apiEnabled, apiSend } from "./api";
 
 const API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
 const MODEL = "gemini-2.5-flash";
@@ -98,6 +100,16 @@ const RESPONSE_SCHEMA = {
 } as const;
 
 export async function askGemini(question: string, history: Message[] = []): Promise<BaristaReply> {
+  // Preferred path: proxy through the backend (key stays server-side).
+  if (apiEnabled()) {
+    const compactHistory = history.map((m) =>
+      m.type === "user" || m.type === "ai" ? { type: m.type, text: m.text } : { type: m.type },
+    );
+    const reply = await apiSend<BaristaReply>("POST", "/brew/chat", { question, history: compactHistory });
+    return { reply: reply.reply, recipe: reply.recipe ? clampRecipe(reply.recipe) : undefined };
+  }
+
+  // Fallback: direct-to-Google (dev/demo only).
   if (!API_KEY) {
     throw new Error("Missing EXPO_PUBLIC_GEMINI_API_KEY — add it to .env.local and restart Metro (-c).");
   }

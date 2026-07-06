@@ -48,6 +48,10 @@ captures context about the codebase to help developers and AI assistants underst
 - **Brew detail**: `coffee/[id].tsx` shows flavor profile, bean facts, and a horizontally
   **swipeable carousel of brew methods** (primary from flat fields + `entry.brews`) with page dots
   and an "Add brew method" button. Each method card and the header have **Edit** entry points.
+- **Onboarding**: `onboarding.tsx` is a 3-page intro (`STEPS`) rendered as a horizontally
+  **paged, swipeable `FlatList`** (`pagingEnabled`, full-width pages). Swipe or tap **Next**
+  (which `scrollToOffset`s to the next page) to advance; page dots and the button label stay in sync
+  via `onMomentumScrollEnd`. **Skip** and the final **Get started** both `router.replace("/(tabs)/brew")`.
 
 ## Conventions
 

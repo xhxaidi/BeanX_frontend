@@ -36,8 +36,17 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# project docs (local only — consolidated into root README.md)
+PRODUCT.md
+CONTEXT.md
+DESIGN.md
+AGENTS.md
+CLAUDE.md
+README.md
+
 example
 
 # generated native folders
 /ios
 /android
+ 

@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { View, Text, Pressable } from "react-native";
+import React, { useRef, useState } from "react";
+import { View, Text, Pressable, FlatList, useWindowDimensions, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useTheme } from "../ds/theme";
@@ -90,44 +90,74 @@ function Illus({ kind }: { kind: string }) {
   );
 }
 
+function Page({ step, width }: { step: (typeof STEPS)[number]; width: number }) {
+  const { c } = useTheme();
+  const words = step.title.split(" ");
+  return (
+    <View style={{ width, flex: 1, justifyContent: "center", alignItems: "center", gap: 24, paddingHorizontal: 24 }}>
+      <Illus kind={step.illus} />
+      <View style={{ alignItems: "center" }}>
+        <Text style={{ fontSize: 30, color: c.textPrimary, fontFamily: font.display, marginBottom: 10, textAlign: "center" }}>
+          {words.slice(0, -1).join(" ")} <ItalicAccent>{words[words.length - 1]}</ItalicAccent>
+        </Text>
+        <Text style={{ fontSize: 14, color: c.textSecondary, fontFamily: font.regular, lineHeight: 21, textAlign: "center", maxWidth: 280 }}>{step.sub}</Text>
+      </View>
+    </View>
+  );
+}
+
 export default function Onboarding() {
   const { c } = useTheme();
   const router = useRouter();
+  const { width } = useWindowDimensions();
   const [idx, setIdx] = useState(0);
-  const step = STEPS[idx];
+  const listRef = useRef<FlatList>(null);
   const done = () => router.replace("/(tabs)/brew");
-  const words = step.title.split(" ");
+
+  const goTo = (next: number) => {
+    listRef.current?.scrollToOffset({ offset: next * width, animated: true });
+    setIdx(next);
+  };
+
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const next = Math.round(e.nativeEvent.contentOffset.x / width);
+    if (next !== idx) setIdx(next);
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <SafeAreaView style={{ flex: 1 }}>
-        <View style={{ flex: 1, paddingHorizontal: 24, paddingTop: 16, paddingBottom: 24 }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+        <View style={{ flex: 1, paddingTop: 16, paddingBottom: 24 }}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 20, paddingHorizontal: 24 }}>
             <BeanXLogo height={20} textPrimary={c.textPrimary} accent={c.accent} markSeam={c.accentOn} />
             <Pressable onPress={done}>
               <Text style={{ color: c.textSecondary, fontFamily: font.regular, fontSize: 13 }}>Skip</Text>
             </Pressable>
           </View>
 
-          <View style={{ flex: 1, justifyContent: "center", alignItems: "center", gap: 24 }}>
-            <Illus kind={step.illus} />
-            <View style={{ alignItems: "center" }}>
-              <Text style={{ fontSize: 30, color: c.textPrimary, fontFamily: font.display, marginBottom: 10, textAlign: "center" }}>
-                {words.slice(0, -1).join(" ")} <ItalicAccent>{words[words.length - 1]}</ItalicAccent>
-              </Text>
-              <Text style={{ fontSize: 14, color: c.textSecondary, fontFamily: font.regular, lineHeight: 21, textAlign: "center", maxWidth: 280 }}>{step.sub}</Text>
-            </View>
-          </View>
+          <FlatList
+            ref={listRef}
+            data={STEPS}
+            keyExtractor={(item) => item.illus}
+            renderItem={({ item }) => <Page step={item} width={width} />}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={onScroll}
+            style={{ flex: 1 }}
+          />
 
-          <View style={{ flexDirection: "row", justifyContent: "center", gap: 6, marginBottom: 22 }}>
+          <View style={{ flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 24, marginBottom: 22 }}>
             {STEPS.map((_, i) => (
               <View key={i} style={{ width: i === idx ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === idx ? c.accent : c.border }} />
             ))}
           </View>
 
-          <Button variant="primary" size="lg" fullWidth onPress={() => (idx === STEPS.length - 1 ? done() : setIdx(idx + 1))}>
-            {idx === STEPS.length - 1 ? "Get started" : "Next"}
-          </Button>
+          <View style={{ paddingHorizontal: 24 }}>
+            <Button variant="primary" size="lg" fullWidth onPress={() => (idx === STEPS.length - 1 ? done() : goTo(idx + 1))}>
+              {idx === STEPS.length - 1 ? "Get started" : "Next"}
+            </Button>
+          </View>
         </View>
       </SafeAreaView>
     </View>

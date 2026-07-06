@@ -1,7 +1,8 @@
 // Lucide-style line icons (stroke 2) + BeanX mark and wordmark.
 import React from "react";
 import { View, Text } from "react-native";
-import Svg, { Path, Circle, Rect, Ellipse, G } from "react-native-svg";
+import { Image } from "expo-image";
+import Svg, { Path, Circle, Rect, Ellipse } from "react-native-svg";
 import { font } from "./tokens";
 
 type IcoProps = { color?: string; size?: number };
@@ -76,24 +77,16 @@ export const IcoThermo = (p: IcoProps) => (
   </Ico>
 );
 
-// BeanX mark — two coffee-bean shapes rotated ±45° forming an X.
-const BEAN = "M0,-21 C4.8,-21 7.6,-13 7.6,0 C7.6,13 4.8,21 0,21 C-4.8,21 -7.6,13 -7.6,0 C-7.6,-13 -4.8,-21 0,-21 Z";
-const SEAM = "M0,-16 C3.6,-9 -3.6,9 0,16";
-
-export function BeanXMark({ size = 28, color, seam = "#FFFFFF" }: { size?: number; color: string; seam?: string }) {
+// BeanX mark — the pour-over brand logo. Transparent line-art PNG so it
+// composites cleanly over any theme background. `color`/`seam` are accepted
+// for backward compatibility but no longer applied (the artwork is fixed).
+export function BeanXMark({ size = 28 }: { size?: number; color?: string; seam?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
-      <G transform="translate(32 32)">
-        <G transform="rotate(45)">
-          <Path d={BEAN} fill={color} />
-          <Path d={SEAM} stroke={seam} strokeWidth={2.1} strokeLinecap="round" fill="none" />
-        </G>
-        <G transform="rotate(-45)">
-          <Path d={BEAN} fill={color} />
-          <Path d={SEAM} stroke={seam} strokeWidth={2.1} strokeLinecap="round" fill="none" />
-        </G>
-      </G>
-    </Svg>
+    <Image
+      source={require("../../assets/images/logo-mark.png")}
+      style={{ width: size, height: size }}
+      contentFit="contain"
+    />
   );
 }
 
@@ -103,15 +96,17 @@ export function BeanXLogo({
   textPrimary,
   accent,
   markSeam,
+  showMark = true,
 }: {
   height?: number;
   textPrimary: string;
   accent: string;
   markSeam: string;
+  showMark?: boolean;
 }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: height * 0.18 }}>
-      <BeanXMark size={height} color={accent} seam={markSeam} />
+      {showMark ? <BeanXMark size={height} color={accent} seam={markSeam} /> : null}
       <Text style={{ fontFamily: font.semibold, fontSize: height * 0.86, letterSpacing: -0.5, color: textPrimary }}>
         bean<Text style={{ color: accent }}>x</Text>
       </Text>
