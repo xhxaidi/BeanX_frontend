@@ -83,7 +83,7 @@ export default function EditCoffee() {
   const { c } = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { state, dispatch } = useStore();
+  const { state, actions } = useStore();
   const entry: Entry | undefined = state.entries.find((e) => e.id === id);
 
   const [bean, setBean] = useState(entry?.bean ?? "");
@@ -120,23 +120,19 @@ export default function EditCoffee() {
   };
 
   const save = () => {
-    dispatch({
-      type: "editEntry",
-      id: entry.id,
-      patch: {
-        bean: bean.trim() || entry.bean,
-        origin: origin.trim() || undefined,
-        estateFarm: estateFarm.trim() || undefined,
-        altitude: altitude.trim() || undefined,
-        variety: variety.trim() || undefined,
-        coffeeCategory: coffeeCategory.trim() || undefined,
-        processMethod: processMethod.trim() || undefined,
-        roastProfile,
-        rating,
-        flavors: { acidity, body, sweetness },
-        tags,
-        notes: notes.trim(),
-      },
+    actions.editEntry(entry.id, {
+      bean: bean.trim() || entry.bean,
+      origin: origin.trim() || undefined,
+      estateFarm: estateFarm.trim() || undefined,
+      altitude: altitude.trim() || undefined,
+      variety: variety.trim() || undefined,
+      coffeeCategory: coffeeCategory.trim() || undefined,
+      processMethod: processMethod.trim() || undefined,
+      roastProfile,
+      rating,
+      flavors: { acidity, body, sweetness },
+      tags,
+      notes: notes.trim(),
     });
     router.back();
   };

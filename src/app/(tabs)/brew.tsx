@@ -73,7 +73,7 @@ function BrewEmpty({ onScan }: { onScan: () => void }) {
 
 export default function BrewScreen() {
   const { c } = useTheme();
-  const { state, dispatch } = useStore();
+  const { state, dispatch, actions } = useStore();
   const router = useRouter();
   const dockPad = useDockInset();
   const [input, setInput] = useState("");
@@ -173,7 +173,7 @@ export default function BrewScreen() {
                     blurb={r?.blurb ?? RECIPE.blurb}
                     cells={r ? recipeToCells(r) : RECIPE.cells}
                     saved={state.savedRecipe}
-                    onSave={() => dispatch({ type: "save" })}
+                    onSave={() => actions.saveEntry()}
                     onBrew={goBrewGuide}
                   />
                 );

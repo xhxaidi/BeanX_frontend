@@ -60,7 +60,7 @@ export default function EditBrew() {
   const { c } = useTheme();
   const router = useRouter();
   const { id, index, new: newParam } = useLocalSearchParams<{ id: string; index?: string; new?: string }>();
-  const { state, dispatch } = useStore();
+  const { state, actions } = useStore();
   const entry: Entry | undefined = state.entries.find((e) => e.id === id);
   const isNew = newParam === "1";
   const idx = Number(index ?? 0);
@@ -152,8 +152,8 @@ export default function EditBrew() {
       brewingTool: tool.trim() || undefined,
       difficultyLevel: difficulty || undefined,
     };
-    if (isNew) dispatch({ type: "addBrew", id: entry.id, brew });
-    else dispatch({ type: "editBrew", id: entry.id, index: idx, brew });
+    if (isNew) actions.addBrew(entry.id, brew);
+    else actions.editBrew(entry.id, idx, brew);
     router.back();
   };
 

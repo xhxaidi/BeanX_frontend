@@ -369,8 +369,8 @@ export function BrewEntryCard({ entry, onPress }: { entry: Entry; onPress?: () =
 
       {/* Right: details */}
       <View style={{ flex: 1, justifyContent: "center", paddingVertical: 2 }}>
-        <Text style={{ fontSize: 9, color: c.textSecondary, fontFamily: font.medium, letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>
-          {entry.date} · {entry.method}
+        <Text style={{ fontSize: 9, color: c.textSecondary, fontFamily: font.medium, letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }} numberOfLines={1}>
+          {entry.date} · {[entry.method, ...(entry.brews ?? []).map((b) => b.method)].filter(Boolean).join(" · ")}
         </Text>
         <Text style={{ fontSize: 17, color: c.textPrimary, fontFamily: font.display, marginBottom: 5 }} numberOfLines={1}>
           {entry.bean}

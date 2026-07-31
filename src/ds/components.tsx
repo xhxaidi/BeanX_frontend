@@ -92,53 +92,6 @@ export function Button({
   );
 }
 
-// ─── IconButton ────────────────────────────────────────────
-export function IconButton({
-  variant = "ghost",
-  size = "md",
-  disabled = false,
-  children,
-  onPress,
-  accessibilityLabel,
-}: {
-  variant?: "ghost" | "outline" | "accent";
-  size?: "sm" | "md" | "lg";
-  disabled?: boolean;
-  children: React.ReactNode;
-  onPress?: () => void;
-  accessibilityLabel?: string;
-}) {
-  const { c } = useTheme();
-  const dim = { sm: 32, md: 40, lg: 44 }[size];
-  const variants = {
-    ghost: { bg: "transparent", fg: c.textSecondary, border: "transparent", pressedBg: withAlpha(c.textPrimary, 0.07) },
-    outline: { bg: c.surface, fg: c.textPrimary, border: c.border, pressedBg: c.surfaceAlt },
-    accent: { bg: c.accent, fg: c.accentOn, border: "transparent", pressedBg: c.accentStrong },
-  }[variant];
-
-  return (
-    <Pressable
-      accessibilityLabel={accessibilityLabel}
-      disabled={disabled}
-      onPress={disabled ? undefined : onPress}
-      style={({ pressed }) => ({
-        width: dim,
-        height: dim,
-        borderRadius: radius.md,
-        alignItems: "center",
-        justifyContent: "center",
-        borderWidth: HAIRLINE,
-        borderColor: variants.border,
-        backgroundColor: pressed && !disabled ? variants.pressedBg : variants.bg,
-        opacity: disabled ? 0.45 : 1,
-        transform: [{ scale: pressed && !disabled ? 0.94 : 1 }],
-      })}
-    >
-      {tintIcon(children, variants.fg)}
-    </Pressable>
-  );
-}
-
 // ─── Card ──────────────────────────────────────────────────
 export function Card({
   raised = false,
@@ -260,87 +213,6 @@ export function Avatar({ name = "", size = 40 }: { name?: string; size?: number 
   );
 }
 
-// ─── Stat ──────────────────────────────────────────────────
-export function Stat({
-  label,
-  value,
-  unit,
-  delta,
-  deltaDirection = "up",
-  style,
-}: {
-  label?: string;
-  value: string;
-  unit?: string;
-  delta?: string;
-  deltaDirection?: "up" | "down";
-  style?: StyleProp<ViewStyle>;
-}) {
-  const { c } = useTheme();
-  const positive = deltaDirection === "up";
-  return (
-    <View style={[{ gap: 4 }, style]}>
-      {label ? <Label>{label}</Label> : null}
-      <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6 }}>
-        <Text style={{ fontFamily: font.display, fontSize: type.display, lineHeight: type.display * 1.05, color: c.textPrimary, fontVariant: ["tabular-nums"] }}>
-          {value}
-        </Text>
-        {unit ? <Text style={{ fontFamily: font.medium, fontSize: 14, color: c.textSecondary }}>{unit}</Text> : null}
-      </View>
-      {delta != null ? (
-        <Text style={{ fontFamily: font.medium, fontSize: 13, color: positive ? c.success : c.danger, fontVariant: ["tabular-nums"] }}>
-          {positive ? "↑" : "↓"} {delta}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-// ─── BarChart ──────────────────────────────────────────────
-export function BarChart({
-  data,
-  highlightIndex = null,
-  unit = "",
-  height = 160,
-}: {
-  data: { label: string; value: number }[];
-  highlightIndex?: number | null;
-  unit?: string;
-  height?: number;
-}) {
-  const { c } = useTheme();
-  const max = Math.max(...data.map((d) => d.value), 1);
-  return (
-    <View>
-      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 12, height, borderBottomWidth: HAIRLINE, borderBottomColor: c.border, paddingHorizontal: 2 }}>
-        {data.map((d, i) => {
-          const on = i === highlightIndex;
-          const h = Math.max((d.value / max) * (height - 28), 3);
-          return (
-            <View key={i} style={{ flex: 1, alignItems: "center", justifyContent: "flex-end", gap: 6, height: "100%" }}>
-              <Text style={{ fontFamily: font.medium, fontSize: 12, color: on ? c.accent : c.textSecondary, fontVariant: ["tabular-nums"] }}>
-                {d.value}
-                {unit}
-              </Text>
-              <View style={{ width: "100%", maxWidth: 40, height: h, borderTopLeftRadius: 4, borderTopRightRadius: 4, backgroundColor: on ? c.accent : c.dataMuted }} />
-            </View>
-          );
-        })}
-      </View>
-      <View style={{ flexDirection: "row", gap: 12, paddingTop: 8, paddingHorizontal: 2 }}>
-        {data.map((d, i) => (
-          <Text
-            key={i}
-            style={{ flex: 1, textAlign: "center", fontFamily: i === highlightIndex ? font.semibold : font.regular, fontSize: 12, color: i === highlightIndex ? c.textPrimary : c.textSecondary }}
-          >
-            {d.label}
-          </Text>
-        ))}
-      </View>
-    </View>
-  );
-}
-
 // ─── Switch ────────────────────────────────────────────────
 export function Switch({ checked = false, onChange, disabled = false, accessibilityLabel }: { checked?: boolean; onChange?: (v: boolean) => void; disabled?: boolean; accessibilityLabel?: string }) {
   const { c } = useTheme();
@@ -389,9 +261,4 @@ export function Label({ children, style }: { children: React.ReactNode; style?: 
       {children}
     </Text>
   );
-}
-
-export function Display({ children, size = 28, style }: { children: React.ReactNode; size?: number; style?: StyleProp<TextStyle> }) {
-  const { c } = useTheme();
-  return <Text style={[{ fontFamily: font.display, fontSize: size, lineHeight: size * 1.1, color: c.textPrimary }, style]}>{children}</Text>;
 }

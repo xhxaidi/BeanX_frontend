@@ -1,14 +1,16 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
+import { apiEnabled } from "../../lib/api";
+import { getStats, type Stats } from "../../lib/passport";
 import { useTheme } from "../../ds/theme";
 import { font, radius, HAIRLINE, tracking } from "../../ds/tokens";
 import { Badge, Tag } from "../../ds/components";
 import { Icon, FlavorRadar } from "../../components/coffeeIcons";
 import { AppHeader, BrewEntryCard, ItalicAccent } from "../../components/coffeeUI";
 import { PassportMap } from "../../components/PassportMap";
-import { MAP_PINS, MapPin } from "../../data";
+import { MAP_PINS, MapPin, Entry } from "../../data";
 import { useStore } from "../../state/store";
 import { useDockInset } from "../../ds/dock";
 
@@ -56,9 +58,39 @@ function EntriesView() {
   );
 }
 
+// Link a passport entry to a map pin: café entries match café pins by name, origin
+// beans match their origin pin. Text-based for now (entries carry no coordinates yet).
+function pinForEntry(e: Entry): MapPin | undefined {
+  if (e.type === "cafe" && e.cafe) {
+    const n = e.cafe.trim().toLowerCase();
+    return MAP_PINS.find((p) => p.type === "cafe" && (p.name.toLowerCase().includes(n) || n.includes(p.name.toLowerCase())));
+  }
+  if (e.origin) {
+    const n = e.origin.trim().toLowerCase();
+    return MAP_PINS.find((p) => p.type === "origin" && p.name.toLowerCase().includes(n));
+  }
+  return undefined;
+}
+
+type MapFocus = { lat: number; lng: number; delta: number; ts: number };
+
 function MapPane({ setParentScrollEnabled }: { setParentScrollEnabled: (enabled: boolean) => void }) {
   const { c } = useTheme();
+  const { state } = useStore();
   const [selected, setSelected] = useState<MapPin | null>(null);
+  const [focus, setFocus] = useState<MapFocus | null>(null);
+
+  // Uber-style fly-to: street level for cafés, country level for origins.
+  const flyTo = (pin: MapPin) => {
+    setSelected(pin);
+    setFocus({ lat: pin.lat, lng: pin.lng, delta: pin.type === "cafe" ? 0.02 : 14, ts: Date.now() });
+  };
+
+  // Your drinks/beans that resolve to a place on the map.
+  const linked = state.entries
+    .map((e) => ({ entry: e, pin: pinForEntry(e) }))
+    .filter((x): x is { entry: Entry; pin: MapPin } => !!x.pin);
+
   return (
     <View style={{ paddingHorizontal: 14, gap: 12 }}>
       <View style={{ flexDirection: "row", gap: 8 }}>
@@ -68,7 +100,7 @@ function MapPane({ setParentScrollEnabled }: { setParentScrollEnabled: (enabled:
       </View>
 
       <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: HAIRLINE, borderColor: c.border, height: 230, overflow: "hidden" }}>
-        <PassportMap pins={MAP_PINS} onSelect={setSelected} setParentScrollEnabled={setParentScrollEnabled} />
+        <PassportMap pins={MAP_PINS} onSelect={setSelected} setParentScrollEnabled={setParentScrollEnabled} focus={focus} />
         <View style={{ position: "absolute", top: 10, left: 10, backgroundColor: c.surface, borderWidth: HAIRLINE, borderColor: c.border, borderRadius: radius.sm, padding: 7, gap: 4 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: c.accent }} />
@@ -100,9 +132,47 @@ function MapPane({ setParentScrollEnabled }: { setParentScrollEnabled: (enabled:
         ) : null}
       </View>
 
+      {/* Your coffees, linked to their places — tap to fly the map there */}
+      {linked.length ? (
+        <View>
+          <Text style={{ fontSize: 11, color: c.textSecondary, fontFamily: font.medium, letterSpacing: tracking.label, textTransform: "uppercase", marginBottom: 8, paddingLeft: 2 }}>
+            Your coffees
+          </Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: 8 }}>
+            {linked.map(({ entry, pin }) => (
+              <Pressable
+                key={entry.id}
+                onPress={() => flyTo(pin)}
+                accessibilityRole="button"
+                accessibilityLabel={`Show ${entry.bean} on the map`}
+                style={({ pressed }) => ({
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 8,
+                  paddingVertical: 9,
+                  paddingHorizontal: 12,
+                  backgroundColor: pressed ? c.surfaceAlt : c.surface,
+                  borderWidth: HAIRLINE,
+                  borderColor: selected === pin ? (pin.type === "origin" ? c.accent : c.data[3]) : c.border,
+                  borderRadius: radius.md,
+                })}
+              >
+                <View style={{ width: 8, height: 8, backgroundColor: pin.type === "origin" ? c.accent : c.data[3], borderRadius: pin.type === "origin" ? 4 : 1 }} />
+                <View>
+                  <Text style={{ fontSize: 13, color: c.textPrimary, fontFamily: font.medium }}>{entry.bean}</Text>
+                  <Text style={{ fontSize: 10, color: c.textSecondary, fontFamily: font.regular, marginTop: 1 }}>
+                    {entry.type === "cafe" ? entry.cafe : entry.origin}
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+
       <View style={{ gap: 6 }}>
         {MAP_PINS.slice(0, 5).map((p, i) => (
-          <Pressable key={i} onPress={() => setSelected(p)} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.surface, borderWidth: HAIRLINE, borderColor: c.border, borderRadius: radius.md }}>
+          <Pressable key={i} onPress={() => flyTo(p)} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: c.surface, borderWidth: HAIRLINE, borderColor: c.border, borderRadius: radius.md }}>
             <View style={{ width: 8, height: 8, backgroundColor: p.type === "origin" ? c.accent : c.data[3], borderRadius: p.type === "origin" ? 4 : 1 }} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: 13, color: c.textPrimary, fontFamily: font.medium }}>{p.name}</Text>
@@ -118,46 +188,71 @@ function MapPane({ setParentScrollEnabled }: { setParentScrollEnabled: (enabled:
 
 function StatsView() {
   const { c } = useTheme();
-  const methods = [
-    { name: "V60", pct: 42, color: c.data[0] },
-    { name: "Aeropress", pct: 28, color: c.data[1] },
-    { name: "French press", pct: 18, color: c.data[2] },
-    { name: "Moka", pct: 8, color: c.data[3] },
-    { name: "Chemex", pct: 4, color: c.data[4] },
-  ];
-  const freq = [2, 4, 3, 6, 5, 7, 4, 8, 6, 9, 7, 10];
+  const [stats, setStats] = useState<Stats | null>(null);
+
+  // Refetch every time the Stats tab regains focus, so numbers reflect brews/entries just saved.
+  useFocusEffect(
+    useCallback(() => {
+      if (!apiEnabled()) return;
+      let alive = true;
+      getStats()
+        .then((s) => alive && setStats(s))
+        .catch((e) => console.log("[stats] load failed", e));
+      return () => {
+        alive = false;
+      };
+    }, []),
+  );
+
+  // Real method distribution (colored by palette); empty until stats load.
+  const methods = (stats?.methodDistribution ?? [])
+    .slice(0, 5)
+    .map((m, i) => ({ ...m, color: c.data[i % 5] }));
+  const cups = stats?.cups ?? 0;
+  const avgPerDay = (cups / (Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000) || 1)).toFixed(1);
+  // Real sessions/week from brew logs (12 weeks, oldest → newest).
+  const freq = stats?.weeks ?? [];
+  const freqMax = Math.max(...freq, 1);
 
   return (
     <View style={{ paddingHorizontal: 14, gap: 12 }}>
       <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: HAIRLINE, borderColor: c.border, padding: 16 }}>
-        <Text style={{ fontSize: 9, color: c.textSecondary, fontFamily: font.medium, letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 8 }}>This year · 2026</Text>
+        <Text style={{ fontSize: 9, color: c.textSecondary, fontFamily: font.medium, letterSpacing: 1.2, textTransform: "uppercase", marginBottom: 8 }}>This year · {stats?.year ?? new Date().getFullYear()}</Text>
         <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6, marginBottom: 6 }}>
-          <Text style={{ fontSize: 56, color: c.textPrimary, fontFamily: font.display, lineHeight: 58, fontVariant: ["tabular-nums"] }}>128</Text>
+          <Text style={{ fontSize: 56, color: c.textPrimary, fontFamily: font.display, lineHeight: 58, fontVariant: ["tabular-nums"] }}>{cups}</Text>
           <Text style={{ fontSize: 20, color: c.accent, fontFamily: font.displayItalic }}>cups</Text>
         </View>
         <View style={{ flexDirection: "row", gap: 14 }}>
+          {stats?.favMethod ? (
+            <Text style={{ fontSize: 10, color: c.textSecondary, fontFamily: font.regular }}>
+              Go-to <Text style={{ color: c.textPrimary }}>{stats.favMethod}</Text>
+            </Text>
+          ) : null}
           <Text style={{ fontSize: 10, color: c.textSecondary, fontFamily: font.regular }}>
-            <Text style={{ color: c.success }}>↑ 24%</Text> vs last year
-          </Text>
-          <Text style={{ fontSize: 10, color: c.textSecondary, fontFamily: font.regular }}>
-            Avg <Text style={{ color: c.textPrimary, fontVariant: ["tabular-nums"] }}>2.4/day</Text>
+            Avg <Text style={{ color: c.textPrimary, fontVariant: ["tabular-nums"] }}>{avgPerDay}/day</Text>
           </Text>
         </View>
       </View>
 
       <CardBox title="Brew methods">
-        <View style={{ flexDirection: "row", height: 6, borderRadius: 3, overflow: "hidden", marginBottom: 12, gap: 1 }}>
-          {methods.map((m) => (
-            <View key={m.name} style={{ width: `${m.pct}%`, backgroundColor: m.color }} />
-          ))}
-        </View>
-        {methods.map((m, i) => (
-          <View key={m.name} style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: i < methods.length - 1 ? 7 : 0 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: m.color }} />
-            <Text style={{ flex: 1, fontSize: 11, color: c.textPrimary, fontFamily: font.regular }}>{m.name}</Text>
-            <Text style={{ fontSize: 11, color: c.textSecondary, fontFamily: font.medium, fontVariant: ["tabular-nums"] }}>{m.pct}%</Text>
-          </View>
-        ))}
+        {methods.length ? (
+          <>
+            <View style={{ flexDirection: "row", height: 6, borderRadius: 3, overflow: "hidden", marginBottom: 12, gap: 1 }}>
+              {methods.map((m) => (
+                <View key={m.name} style={{ width: `${m.pct}%`, backgroundColor: m.color }} />
+              ))}
+            </View>
+            {methods.map((m, i) => (
+              <View key={m.name} style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: i < methods.length - 1 ? 7 : 0 }}>
+                <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: m.color }} />
+                <Text style={{ flex: 1, fontSize: 11, color: c.textPrimary, fontFamily: font.regular }}>{m.name}</Text>
+                <Text style={{ fontSize: 11, color: c.textSecondary, fontFamily: font.medium, fontVariant: ["tabular-nums"] }}>{m.pct}%</Text>
+              </View>
+            ))}
+          </>
+        ) : (
+          <Text style={{ fontSize: 11, color: c.textSecondary, fontFamily: font.regular }}>Save a brew and your method mix shows up here.</Text>
+        )}
       </CardBox>
 
       <CardBox title="Flavor profile">
@@ -167,24 +262,28 @@ function StatsView() {
       </CardBox>
 
       <CardBox title="Brews / week" right={<Text style={{ fontSize: 10, color: c.textSecondary, fontFamily: font.medium, fontVariant: ["tabular-nums"] }}>12 weeks</Text>}>
-        <View style={{ flexDirection: "row", gap: 3, alignItems: "flex-end", height: 70 }}>
-          {freq.map((h, i) => (
-            <View key={i} style={{ flex: 1, height: `${h * 10}%`, backgroundColor: c.data[i % 5], borderTopLeftRadius: 2, borderTopRightRadius: 2, opacity: 0.55 + (i / 12) * 0.45 }} />
-          ))}
-        </View>
+        {freq.some((h) => h > 0) ? (
+          <View style={{ flexDirection: "row", gap: 3, alignItems: "flex-end", height: 70 }}>
+            {freq.map((h, i) => (
+              <View key={i} style={{ flex: 1, height: `${Math.max(4, (h / freqMax) * 100)}%`, backgroundColor: h > 0 ? c.data[i % 5] : c.dataMuted, borderTopLeftRadius: 2, borderTopRightRadius: 2, opacity: h > 0 ? 0.55 + (i / 12) * 0.45 : 0.4 }} />
+            ))}
+          </View>
+        ) : (
+          <Text style={{ fontSize: 11, color: c.textSecondary, fontFamily: font.regular }}>Finish a brew with the timer and your weekly rhythm shows up here.</Text>
+        )}
       </CardBox>
 
       <CardBox title="Top origins">
-        {[
-          { n: "Ethiopia", c: 14 },
-          { n: "Colombia", c: 9 },
-          { n: "Kenya", c: 6 },
-        ].map((o, i) => (
-          <View key={o.n} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 8, borderBottomWidth: i < 2 ? HAIRLINE : 0, borderBottomColor: c.border }}>
-            <Text style={{ fontSize: 12, color: c.textPrimary, fontFamily: font.regular }}>{o.n}</Text>
-            <Text style={{ fontSize: 11, color: c.accent, fontFamily: font.medium, fontVariant: ["tabular-nums"] }}>{o.c} brews</Text>
-          </View>
-        ))}
+        {stats?.topOrigins?.length ? (
+          stats.topOrigins.map((o, i, arr) => (
+            <View key={o.name} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 8, borderBottomWidth: i < arr.length - 1 ? HAIRLINE : 0, borderBottomColor: c.border }}>
+              <Text style={{ fontSize: 12, color: c.textPrimary, fontFamily: font.regular }}>{o.name}</Text>
+              <Text style={{ fontSize: 11, color: c.accent, fontFamily: font.medium, fontVariant: ["tabular-nums"] }}>{o.count} brews</Text>
+            </View>
+          ))
+        ) : (
+          <Text style={{ fontSize: 11, color: c.textSecondary, fontFamily: font.regular }}>Log entries with origins to see your top regions.</Text>
+        )}
       </CardBox>
     </View>
   );

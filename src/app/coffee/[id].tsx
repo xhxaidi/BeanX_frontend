@@ -1,5 +1,5 @@
 import React, { useState, useReducer, useCallback } from "react";
-import { View, Text, Pressable, ScrollView, type LayoutChangeEvent, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
+import { View, Text, Pressable, ScrollView, Alert, type LayoutChangeEvent, type NativeSyntheticEvent, type NativeScrollEvent } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
 import { useTheme } from "../../ds/theme";
@@ -78,7 +78,7 @@ export default function CoffeeDetail() {
   const { c } = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { state } = useStore();
+  const { state, actions } = useStore();
   const entry: Entry | undefined = state.entries.find((e) => e.id === id);
   const [pagerW, setPagerW] = useState(0);
   const [brewPage, setBrewPage] = useState(0);
@@ -120,6 +120,20 @@ export default function CoffeeDetail() {
   const brewList: BrewConfig[] = [primaryBrew, ...(entry.brews ?? [])];
   const activeBrew = Math.min(brewPage, brewList.length - 1);
   const addBrew = () => router.push(`/brew-edit/${entry.id}?new=1`);
+  // Brew this method now → step-by-step guide (tuned to the entry + active brew).
+  const brewNow = (methodIndex: number) => router.push(`/brew-guide?id=${entry.id}&brew=${methodIndex}`);
+  const confirmDelete = () =>
+    Alert.alert("Delete entry?", `"${entry.bean}" will be removed from your passport.`, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => {
+          actions.removeEntry(entry.id);
+          router.back();
+        },
+      },
+    ]);
   const onBrewScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (pagerW > 0) setBrewPage(Math.round(e.nativeEvent.contentOffset.x / pagerW));
   };
@@ -147,6 +161,15 @@ export default function CoffeeDetail() {
             </Pressable>
             <Pressable onPress={() => router.push(`/coffee-edit/${entry.id}`)} hitSlop={8} style={{ height: 32, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: HAIRLINE, borderColor: c.border, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" }}>
               <Text style={{ fontSize: 13, color: c.textPrimary, fontFamily: font.semibold }}>Edit</Text>
+            </Pressable>
+            <Pressable
+              onPress={confirmDelete}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Delete this entry"
+              style={({ pressed }) => ({ width: 32, height: 32, borderRadius: radius.md, borderWidth: HAIRLINE, borderColor: c.border, backgroundColor: pressed ? c.surfaceAlt : c.surface, alignItems: "center", justifyContent: "center" })}
+            >
+              <Icon.trash size={16} color={c.danger} />
             </Pressable>
           </View>
         </View>
@@ -215,9 +238,13 @@ export default function CoffeeDetail() {
                   {brewList.map((b, i) => (
                     <View key={i} style={{ width: pagerW }}>
                       <Card>
-                        <View style={{ flexDirection: "row", justifyContent: "flex-end", marginBottom: 8 }}>
+                        <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 8, marginBottom: 8 }}>
                           <Pressable onPress={() => router.push(`/brew-edit/${entry.id}?index=${i}`)} hitSlop={8} style={{ paddingHorizontal: 12, height: 28, borderRadius: radius.sm, borderWidth: HAIRLINE, borderColor: c.border, alignItems: "center", justifyContent: "center" }}>
                             <Text style={{ fontSize: 12, color: c.textPrimary, fontFamily: font.semibold }}>Edit</Text>
+                          </Pressable>
+                          <Pressable onPress={() => brewNow(i)} hitSlop={8} style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, paddingHorizontal: 14, height: 28, borderRadius: radius.sm, backgroundColor: c.accent }}>
+                            <Icon.method size={13} color={c.accentOn} />
+                            <Text style={{ fontSize: 12, color: c.accentOn, fontFamily: font.semibold }}>Brew</Text>
                           </Pressable>
                         </View>
                         <BrewReadouts b={b} />

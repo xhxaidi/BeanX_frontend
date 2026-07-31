@@ -9,8 +9,9 @@ for the chat. See [`CONTEXT.md`](./CONTEXT.md) for architecture, structure and c
 ## Prerequisites
 
 - **bun** (package manager), **Xcode 26** (iOS 26 SDK, for Liquid Glass), CocoaPods.
-- A dev build is required — **this app does not fully run in Expo Go** (it uses native modules
-  Expo Go lacks: `expo-glass-effect`, `react-native-maps`, `@expo/ui`).
+- A dev build is required — **this app does not run in Expo Go** (it uses native modules Expo Go
+  lacks: `@clerk/expo`, `expo-secure-store`, `expo-glass-effect`, `react-native-maps`;
+  Expo Go crashes with `Cannot find native module 'ClerkExpo'`).
 
 ## Get started
 
@@ -31,12 +32,26 @@ Once built, launch the **BeanX** app (not Expo Go) — it connects to Metro (`np
 
 ## Configuration
 
-- **Gemini API key** — put it in `.env.local` (gitignored):
-  ```
-  EXPO_PUBLIC_GEMINI_API_KEY=your_key
-  ```
-  Restart Metro with `-c` after changing it. Note: `EXPO_PUBLIC_*` ships in the bundle — proxy
-  through the backend before release.
+All app config lives in `.env.local` (gitignored). `EXPO_PUBLIC_*` is inlined at bundle time —
+restart Metro with `npx expo start -c` after changing any of these.
+
+```
+# Clerk auth — publishable key only (the sk_ secret belongs in backend/.env, never here).
+# With a real pk_ key Clerk auth is active; with a placeholder the app runs on legacy fake auth.
+EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+
+# Backend base URL — enables persistence (passport → Neon) and server-side Gemini for chat/scan.
+# Leave empty for standalone mode (in-memory mock data, direct-Gemini chat).
+EXPO_PUBLIC_API_URL=http://localhost:3001
+
+# Gemini — dev-only direct fallback when no backend URL is set. Must be an AI Studio key (AIza…).
+EXPO_PUBLIC_GEMINI_API_KEY=AIza...
+```
+
+- **Backend** — run it from the sibling folder: `cd ../backend && bun run dev` (port 3001; needs
+  `DATABASE_URL`, `CLERK_SECRET_KEY`, `GEMINI_API_KEY` in its own `.env`).
+- **Dev sign-in without real email** — any address ending in `+clerk_test`
+  (e.g. `bean+clerk_test@example.com`) with verification code `424242`.
 - **Android maps** — `react-native-maps` needs a real Google Maps API key in
   `app.json` → `expo.android.config.googleMaps.apiKey` (currently a placeholder; without it Android
   falls back to a stylized SVG map). iOS uses Apple Maps and needs no key.

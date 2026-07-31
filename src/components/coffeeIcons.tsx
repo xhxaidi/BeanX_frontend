@@ -116,6 +116,12 @@ export const Icon = {
       <Path d="M6 9v2.5h-2v1h6v-1h-2V9" stroke={color} strokeWidth={1.3} strokeLinejoin="round" />
     </Svg>
   ),
+  trash: ({ color = "currentColor", size = 14 }: IconProps) => (
+    <Svg width={size} height={size} viewBox="0 0 14 14" fill="none">
+      <Path d="M2.5 3.5h9M5 3.5V2.5h4v1M3.5 3.5l.6 8a1 1 0 001 .9h3.8a1 1 0 001-.9l.6-8" stroke={color} strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M6 6v4M8 6v4" stroke={color} strokeWidth={1.2} strokeLinecap="round" />
+    </Svg>
+  ),
   location: ({ color = "currentColor", size = 12 }: IconProps) => (
     <Svg width={size} height={size} viewBox="0 0 12 12" fill="none">
       <Path d="M6 1a4 4 0 014 4c0 3-4 6-4 6S2 8 2 5a4 4 0 014-4z" stroke={color} strokeWidth={1.2} />
@@ -136,24 +142,24 @@ export const Icon = {
 };
 
 // Brew-method line glyphs used in Explore.
-export function MethodGlyph({ name, color }: { name: string; color: string }) {
+export function MethodGlyph({ name, color, size = 22 }: { name: string; color: string; size?: number }) {
   if (name === "v60")
     return (
-      <Svg width={22} height={22} viewBox="0 0 22 22" fill="none">
+      <Svg width={size} height={size} viewBox="0 0 22 22" fill="none">
         <Path d="M5 5h12l-5 9h-2z" stroke={color} strokeWidth={1.3} strokeLinejoin="round" />
         <Path d="M10 17v2h2v-2" stroke={color} strokeWidth={1.3} />
       </Svg>
     );
   if (name === "french")
     return (
-      <Svg width={22} height={22} viewBox="0 0 22 22" fill="none">
+      <Svg width={size} height={size} viewBox="0 0 22 22" fill="none">
         <Rect x={6} y={3} width={10} height={16} rx={1} stroke={color} strokeWidth={1.3} />
         <Path d="M6 7h10M11 3v2" stroke={color} strokeWidth={1.3} />
       </Svg>
     );
   if (name === "aero")
     return (
-      <Svg width={22} height={22} viewBox="0 0 22 22" fill="none">
+      <Svg width={size} height={size} viewBox="0 0 22 22" fill="none">
         <Rect x={8} y={3} width={6} height={14} rx={0.5} stroke={color} strokeWidth={1.3} />
         <Path d="M8 17h6l-1 2h-4z" stroke={color} strokeWidth={1.3} strokeLinejoin="round" />
         <Path d="M11 3v-1" stroke={color} strokeWidth={1.3} />
@@ -161,7 +167,7 @@ export function MethodGlyph({ name, color }: { name: string; color: string }) {
     );
   if (name === "moka")
     return (
-      <Svg width={22} height={22} viewBox="0 0 22 22" fill="none">
+      <Svg width={size} height={size} viewBox="0 0 22 22" fill="none">
         <Path d="M7 3h8l-1 7h-6z" stroke={color} strokeWidth={1.3} strokeLinejoin="round" />
         <Path d="M7 10h8v8a1 1 0 01-1 1H8a1 1 0 01-1-1z" stroke={color} strokeWidth={1.3} />
         <Path d="M15 12l2-1v3" stroke={color} strokeWidth={1.3} strokeLinecap="round" />
@@ -169,7 +175,7 @@ export function MethodGlyph({ name, color }: { name: string; color: string }) {
     );
   if (name === "chemex")
     return (
-      <Svg width={22} height={22} viewBox="0 0 22 22" fill="none">
+      <Svg width={size} height={size} viewBox="0 0 22 22" fill="none">
         <Path d="M7 3h8l-3 6v4l3 6H7l3-6V9z" stroke={color} strokeWidth={1.3} strokeLinejoin="round" />
         <Path d="M9 10h4" stroke={color} strokeWidth={1.3} />
       </Svg>

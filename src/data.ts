@@ -321,15 +321,94 @@ export const ORIGINS: Origin[] = [
   { name: "Kenya", code: "KE", emoji: "🇰🇪", flavor: "Bright · winey", region: "Nyeri · Kirinyaga", altitude: "1,600–2,100m", tags: ["Blackcurrant", "Tomato", "Winey"], about: "SL28 and SL34 varietals give Kenyan coffee its hallmark blackcurrant punch — sharp, juicy, unmistakable." },
 ];
 
-export type Method = { name: string; desc: string; icon: string };
+export type MethodTechnique = { name: string; by: string; note: string };
+export type Method = {
+  name: string;
+  desc: string;
+  icon: string;
+  slug: string;
+  summary: string; // one-liner about what the method is / tastes like
+  technique: string; // how to brew it well
+  matchMethods: string[]; // brewMethod strings on entries that count as this method (case-insensitive)
+  famous: MethodTechnique[];
+};
 
 export const METHODS: Method[] = [
-  { name: "Pour-over · V60", desc: "Clean, bright, nuanced flavors", icon: "v60" },
-  { name: "French press", desc: "Full body, rich and bold", icon: "french" },
-  { name: "Aeropress", desc: "Versatile, fast, concentrated", icon: "aero" },
-  { name: "Moka pot", desc: "Espresso-like, stovetop classic", icon: "moka" },
-  { name: "Chemex", desc: "Ultra clean, paper filtered", icon: "chemex" },
+  {
+    name: "Pour-over · V60",
+    desc: "Clean, bright, nuanced flavors",
+    icon: "v60",
+    slug: "v60",
+    summary: "A cone dripper with spiral ridges and one big hole — total control over flow and extraction for a clean, articulate cup.",
+    technique:
+      "Rinse the paper, add grounds, and pour in stages. A 30–45s bloom lets CO₂ escape, then slow concentric pours keep the bed even. Grind medium-fine, aim for a 1:16–1:17 ratio and 2:30–3:15 total.",
+    matchMethods: ["V60", "Pour-over", "Pour over", "Pourover"],
+    famous: [
+      { name: "The 4:6 Method", by: "Tetsu Kasuya", note: "2016 World Brewers Cup winner. Splits the pour into five — the first 40% dials sweetness vs acidity, the last 60% dials strength." },
+      { name: "The Ultimate V60", by: "James Hoffmann", note: "Bloom, two main pours and a gentle swirl to flatten the bed for a more even extraction." },
+      { name: "Rao Spin", by: "Scott Rao", note: "A gentle spin of the slurry after the last pour settles grounds evenly for higher, more uniform extraction." },
+    ],
+  },
+  {
+    name: "French press",
+    desc: "Full body, rich and bold",
+    icon: "french",
+    slug: "french-press",
+    summary: "Full immersion through a metal mesh filter. Oils and fine particles pass through for a heavy, rich, textured body.",
+    technique: "Coarse grind, ~1:15 ratio. Steep 4 minutes, break the crust and skim the foam, then press slowly — or decant without pressing for a cleaner cup.",
+    matchMethods: ["French press", "French Press", "Press"],
+    famous: [
+      { name: "The Hoffmann Method", by: "James Hoffmann", note: "Steep, break the crust at 4 min, skim foam and floaters, wait 5–8 min, then plunge just below the surface." },
+      { name: "No-Plunge Clean Cup", by: "Community", note: "Skip pressing entirely — let grounds settle and decant gently for a lighter, near-sediment-free cup." },
+    ],
+  },
+  {
+    name: "Aeropress",
+    desc: "Versatile, fast, concentrated",
+    icon: "aero",
+    slug: "aeropress",
+    summary: "A sealed pressure brewer — immersion plus a gentle push through a paper filter. Fast, forgiving and endlessly tweakable.",
+    technique: "Fine-medium grind, standard or inverted. Short steep (1–2 min), then a slow 20–30s press. Small doses plus dilution give an 'americano'-style clarity.",
+    matchMethods: ["Aeropress", "AeroPress"],
+    famous: [
+      { name: "The Inverted Method", by: "Community", note: "Brew upside-down so nothing drips early — full control of steep time before you flip and press." },
+      { name: "World AeroPress recipes", by: "WAC champions", note: "Championship recipes trend toward higher temps, coarser grinds and bypass dilution for clarity and sweetness." },
+    ],
+  },
+  {
+    name: "Moka pot",
+    desc: "Espresso-like, stovetop classic",
+    icon: "moka",
+    slug: "moka-pot",
+    summary: "A stovetop pressure brewer — steam pushes water up through the grounds for an intense, espresso-adjacent shot.",
+    technique: "Fine (not espresso-fine) grind, fill the base to the valve with pre-boiled water, low-medium heat. Pull it off when it gurgles and hisses; cool the base to stop extraction.",
+    matchMethods: ["Moka", "Moka pot", "Mokapot"],
+    famous: [
+      { name: "The Hoffmann Moka", by: "James Hoffmann", note: "Start with pre-boiled water and low heat to avoid metallic, over-extracted flavors, and take it off early." },
+      { name: "Ice-Bath Finish", by: "Community", note: "Cooling the base the moment coffee flows halts extraction sharply for a cleaner, sweeter shot." },
+    ],
+  },
+  {
+    name: "Chemex",
+    desc: "Ultra clean, paper filtered",
+    icon: "chemex",
+    slug: "chemex",
+    summary: "An hourglass carafe with a very thick bonded paper filter — the cleanest, most tea-like filter cup you can make.",
+    technique: "Medium-coarse grind (the thick filter slows flow). Rinse the filter thoroughly, bloom, then steady center pours. 1:16–1:17, 4–5 min total.",
+    matchMethods: ["Chemex"],
+    famous: [
+      { name: "Continuous Pour", by: "Community", note: "After the bloom, hold a steady water level with slow center pours for an even, unhurried extraction." },
+      { name: "Hoffmann Chemex", by: "James Hoffmann", note: "A slightly coarser grind and more agitation compensate for the slow-draining thick filter." },
+    ],
+  },
 ];
+
+// Find the method whose matchMethods include a given brewMethod string (case-insensitive).
+export function methodForBrew(brewMethod: string | undefined): Method | undefined {
+  if (!brewMethod) return undefined;
+  const norm = brewMethod.trim().toLowerCase();
+  return METHODS.find((m) => m.matchMethods.some((x) => x.toLowerCase() === norm));
+}
 
 export const MOODS = ["Cozy & warm", "Dark & intense", "Light & floral", "Rainy day", "Energized", "Sweet & smooth"];
 

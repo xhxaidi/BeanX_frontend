@@ -14,6 +14,7 @@ export function PassportMap({
   onSelect: (p: MapPin) => void;
   // Accepted for API parity with the native map; unused by the SVG fallback.
   setParentScrollEnabled?: (enabled: boolean) => void;
+  focus?: { lat: number; lng: number; delta: number; ts: number } | null;
 }) {
   return <WorldMapFallback pins={pins} onSelect={onSelect} />;
 }

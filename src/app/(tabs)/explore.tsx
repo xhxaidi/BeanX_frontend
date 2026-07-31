@@ -7,7 +7,7 @@ import { font, radius, HAIRLINE, withAlpha, tracking } from "../../ds/tokens";
 import { Tag, Badge, Button } from "../../ds/components";
 import { Icon, MethodGlyph } from "../../components/coffeeIcons";
 import { AppHeader, ItalicAccent } from "../../components/coffeeUI";
-import { ORIGINS, METHODS, Origin, Method } from "../../data";
+import { ORIGINS, METHODS, Origin } from "../../data";
 import { useDockInset } from "../../ds/dock";
 
 function SectionTitle({ children, action }: { children: React.ReactNode; action?: string }) {
@@ -25,7 +25,6 @@ export default function ExploreScreen() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [origin, setOrigin] = useState<Origin | null>(null);
-  const [method, setMethod] = useState<Method | null>(null);
   const dockInset = useDockInset();
 
   return (
@@ -95,9 +94,8 @@ export default function ExploreScreen() {
           <SectionTitle>Brew methods</SectionTitle>
           <View style={{ paddingHorizontal: 14, gap: 8 }}>
             {METHODS.map((m) => {
-              const active = method?.name === m.name;
               return (
-                <Pressable key={m.name} onPress={() => setMethod(active ? null : m)} style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: c.surface, borderWidth: HAIRLINE, borderColor: active ? withAlpha(c.accent, 0.5) : c.border, borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 14 }}>
+                <Pressable key={m.name} onPress={() => router.push(`/method/${m.slug}`)} style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: c.surface, borderWidth: HAIRLINE, borderColor: c.border, borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 14 }}>
                   <View style={{ width: 40, height: 40, borderRadius: radius.sm, backgroundColor: c.surfaceAlt, borderWidth: HAIRLINE, borderColor: c.border, alignItems: "center", justifyContent: "center" }}>
                     <MethodGlyph name={m.icon} color={c.accent} />
                   </View>

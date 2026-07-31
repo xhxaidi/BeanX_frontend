@@ -80,12 +80,15 @@ export const IcoThermo = (p: IcoProps) => (
 // BeanX mark — the pour-over brand logo. Transparent line-art PNG so it
 // composites cleanly over any theme background. `color`/`seam` are accepted
 // for backward compatibility but no longer applied (the artwork is fixed).
-export function BeanXMark({ size = 28 }: { size?: number; color?: string; seam?: string }) {
+export function BeanXMark({ size = 28, color }: { size?: number; color?: string; seam?: string }) {
   return (
     <Image
       source={require("../../assets/images/logo-mark.png")}
       style={{ width: size, height: size }}
       contentFit="contain"
+      // Recolor the line-art silhouette to the theme accent (cherry in light,
+      // ember in dark) so the mark stays bright and legible on a dark background.
+      tintColor={color}
     />
   );
 }
