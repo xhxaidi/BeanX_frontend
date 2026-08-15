@@ -1,7 +1,13 @@
+<p align="center">
+  <img src="./assets/images/logo.png" alt="BeanX" width="120">
+</p>
+
 # BeanX — Frontend ☕
 
 BeanX is an AI coffee guide. Scan a coffee packet and the app reads its roast, origin and flavor
 notes, then brews you a tailored recipe and logs it to your "passport."
+
+![BeanX screens — guided brew, coffee detail, passport map](./assets/images/beanx.png)
 
 Built with **Expo SDK 54** (expo-router v6), **React Native 0.81**, **TypeScript**, and **Gemini**
 for the chat. See [`CONTEXT.md`](./CONTEXT.md) for architecture, structure and conventions.
